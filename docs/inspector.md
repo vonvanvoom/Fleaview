@@ -10,6 +10,11 @@ import re
 import shutil
 import subprocess
 import zipfile
+try:
+    from PIL import Image as PILImage, ExifTags as PILExifTags
+except ImportError:
+    PILImage = None
+    PILExifTags = None
 import tarfile
 import numpy as np
 import trimesh
@@ -266,9 +271,14 @@ class InspectorPane(QWidget):
         self.save_img_btn = QPushButton("Save As / Rename...")
         self.save_img_btn.clicked.connect(self._save_image_copy)
 
+        self.strip_exif_btn = QPushButton("Strip EXIF")
+        self.strip_exif_btn.setToolTip("Save a privacy-clean copy without EXIF/GPS metadata")
+        self.strip_exif_btn.clicked.connect(self._strip_exif_copy)
+
         self.img_edit_widgets = (
             self.rot_left_btn, self.rot_right_btn,
-            self.flip_h_btn, self.flip_v_btn, self.save_img_btn
+            self.flip_h_btn, self.flip_v_btn,
+            self.save_img_btn, self.strip_exif_btn
         )
         self.img_edit_bar.setSpacing(6)
         for w in self.img_edit_widgets:
@@ -966,6 +976,9 @@ class InspectorPane(QWidget):
             dim_s = "%dx%d px" % (pix.width(), pix.height())
             sz_s = format(stat.st_size, ",")
             self.meta_panel.setText("Path: %s\nDimensions: %s\nSize: %s bytes" % (path, dim_s, sz_s))
+            exif_info = self._read_exif_summary(path)
+            if exif_info:
+                self.meta_panel.setText(self.meta_panel.text() + exif_info)
             self.current_pixmap = pix
             self.current_img_path = path
             self.fit_mode = True

@@ -1,6 +1,6 @@
 # Fleaview File Manager
 
-**Generated:** 2026-11-17  
+**Generated:** 2026-12-08  
 **Target OS:** Linux Mint 22.3 (Portable single-file executable via PyInstaller)
 
 ## Project Summary
