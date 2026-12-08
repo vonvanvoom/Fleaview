@@ -173,9 +173,10 @@ class InspectorPane(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 4, 4, 4)
 
-        self.meta_bar = QPushButton("▸ File Details")
+        self.meta_bar = QPushButton("View Metadata: Off")
         self.meta_bar.setCheckable(True)
-        self.meta_bar.clicked.connect(self.toggle_details)
+        self.meta_bar.setToolTip("Toggle File & EXIF Metadata Panel On/Off")
+        self.meta_bar.toggled.connect(self.toggle_details)
         self.meta_panel = QLabel("")
         self.meta_panel.setWordWrap(True)
         self.meta_panel.setStyleSheet("background: #181825; color: #cdd6f4; padding: 6px; border-radius: 4px;")
@@ -271,6 +272,10 @@ class InspectorPane(QWidget):
         self.save_img_btn = QPushButton("Save As / Rename...")
         self.save_img_btn.clicked.connect(self._save_image_copy)
 
+        self.view_exif_btn = QPushButton("View EXIF")
+        self.view_exif_btn.setToolTip("Inspect full read-only EXIF metadata without modifying the file")
+        self.view_exif_btn.clicked.connect(self._show_exif_dialog)
+
         self.strip_exif_btn = QPushButton("Strip EXIF")
         self.strip_exif_btn.setToolTip("Save a privacy-clean copy without EXIF/GPS metadata")
         self.strip_exif_btn.clicked.connect(self._strip_exif_copy)
@@ -278,7 +283,7 @@ class InspectorPane(QWidget):
         self.img_edit_widgets = (
             self.rot_left_btn, self.rot_right_btn,
             self.flip_h_btn, self.flip_v_btn,
-            self.save_img_btn, self.strip_exif_btn
+            self.save_img_btn, self.view_exif_btn, self.strip_exif_btn
         )
         self.img_edit_bar.setSpacing(6)
         for w in self.img_edit_widgets:
@@ -480,6 +485,84 @@ class InspectorPane(QWidget):
             tx.scale(-1.0 if flip_h else 1.0, -1.0 if flip_v else 1.0)
         self.current_pixmap = self.current_pixmap.transformed(tx, Qt.SmoothTransformation)
         self._render_pixmap()
+
+    def _read_exif_summary(self, path):
+        if PILImage is None or PILExifTags is None:
+            return ""
+        try:
+            with PILImage.open(path) as im:
+                exif = im.getexif()
+                if not exif:
+                    return ""
+                decoded = {}
+                for tag_id, val in exif.items():
+                    tag_name = PILExifTags.TAGS.get(tag_id, str(tag_id))
+                    decoded[tag_name] = val
+
+                wanted = [
+                    ("Camera", f"{decoded.get('Make', '')} {decoded.get('Model', '')}".strip()),
+                    ("Date Taken", decoded.get("DateTimeOriginal") or decoded.get("DateTime")),
+                    ("Software", decoded.get("Software")),
+                    ("Exposure", decoded.get("ExposureTime")),
+                    ("F-Stop", decoded.get("FNumber")),
+                    ("ISO", decoded.get("ISOSpeedRatings")),
+                    ("Focal Length", decoded.get("FocalLength")),
+                ]
+                lines = ["--- EXIF Metadata ---"]
+                for label, val in wanted:
+                    if val:
+                        lines.append(f"{label}: {val}")
+                if 34853 in exif:
+                    lines.append("GPS Tag: Present (Location embedded)")
+                return "\n" + "\n".join(lines) if len(lines) > 1 else ""
+        except Exception:
+            return ""
+
+    def _show_exif_dialog(self):
+        if not self.current_img_path or not os.path.exists(self.current_img_path):
+            return
+        if PILImage is None or PILExifTags is None:
+            QMessageBox.information(self, "EXIF Viewer", "Pillow library is not available.")
+            return
+        try:
+            with PILImage.open(self.current_img_path) as im:
+                exif = im.getexif()
+                if not exif:
+                    QMessageBox.information(
+                        self, "EXIF Metadata (Read-Only)",
+                        f"File: {os.path.basename(self.current_img_path)}\n\nNo EXIF metadata tags found in this image."
+                    )
+                    return
+                lines = [f"File: {os.path.basename(self.current_img_path)} (Read-Only — No Changes Made)\n"]
+                for tag_id, val in sorted(exif.items()):
+                    tag_name = PILExifTags.TAGS.get(tag_id, f"Tag {tag_id}")
+                    if tag_id == 34853:
+                        lines.append("GPSInfo: Location coordinates embedded")
+                    else:
+                        lines.append(f"{tag_name}: {val}")
+                QMessageBox.information(self, "EXIF Metadata (Read-Only)", "\n".join(lines))
+        except Exception as e:
+            QMessageBox.warning(self, "EXIF Viewer", f"Could not read EXIF data: {e}")
+
+    def _strip_exif_copy(self):
+        if not self.current_pixmap or self.current_pixmap.isNull():
+            return
+        base_path = self.current_img_path or os.path.expanduser("~/image.jpg")
+        stem, ext = os.path.splitext(base_path)
+        if not ext or ext.lower() == ".svg":
+            ext = ".png"
+        suggested = f"{stem}_noexif{ext}"
+        out_path, _ = QFileDialog.getSaveFileName(
+            self, "Save Clean Copy (EXIF Stripped)", suggested,
+            "Images (*.jpg *.jpeg *.png *.webp *.bmp);;All Files (*)"
+        )
+        if not out_path:
+            return
+        if self.current_pixmap.save(out_path):
+            self.navigate_requested.emit(os.path.dirname(out_path))
+            QMessageBox.information(self, "EXIF Stripped", f"Saved clean image without EXIF/GPS to:\n{out_path}")
+        else:
+            QMessageBox.critical(self, "Save Error", "Could not save clean image.")
 
     def _save_image_copy(self):
         if not self.current_pixmap or self.current_pixmap.isNull():
@@ -879,7 +962,7 @@ class InspectorPane(QWidget):
         self.time_lbl.setText("%s / %s" % (self._fmt_ms(pos), self._fmt_ms(dur)))
 
     def toggle_details(self, checked):
-        self.meta_bar.setText("▾ File Details" if checked else "▸ File Details")
+        self.meta_bar.setText("View Metadata: On" if checked else "View Metadata: Off")
         self.meta_panel.setVisible(checked)
 
     def _filter_text_lines(self, query):
