@@ -17,6 +17,27 @@
 
 ---
 
+## Cross-Distro Installation (Linux Mint & Omarchy)
+
+Download the latest `fleaview` release binary (or clone this repo after building) and run the universal installer:
+
+```bash
+chmod +x install.sh && ./install.sh
+```
+
+The installer automatically configures `~/.local/bin/fleaview`, registers the desktop application launcher (for Mint Menu and Omarchy Walker), and installs optional `ffmpeg` and `7zip` tools via `apt` or `pacman`.
+
+---
+
+## What's New in v1.3.2
+
+- **Read-Only EXIF Viewer & Metadata Toggle:** Dedicated **View EXIF** dialog, inline **View Metadata: On / Off** drawer, and safe **Strip EXIF** privacy copy export.
+- **Universal Mint & Omarchy Deployment:** Automatic Wayland/XWayland 3D OpenGL fallback in `main.py` plus a cross-distro `install.sh` script (`apt` & `pacman`).
+
+---
+
+## What's New in v1.3.2
+
 ## What's New in v1.3.1
 
 - **Expandable PDF & Image Thumbnail Filmstrip:** Toggleable, drag-resizable horizontal thumbnail strip in the Inspector with live-scaling thumbnails for instant one-click navigation across folder images and multi-page PDF documents.
