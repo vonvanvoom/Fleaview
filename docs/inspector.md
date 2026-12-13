@@ -308,7 +308,7 @@ class InspectorPane(QWidget):
         self.filmstrip.setMinimumHeight(76)
         self.filmstrip.setIconSize(QSize(72, 72))
         self.filmstrip.setSpacing(6)
-        self.filmstrip.setStyleSheet("QListWidget { background: #181825; color: #cdd6f4; border-top: 1px solid #313244; }")
+        
         self.filmstrip.itemClicked.connect(self._on_filmstrip_clicked)
         self.filmstrip.hide()
 
@@ -438,7 +438,7 @@ class InspectorPane(QWidget):
 
         self.video_scene = QGraphicsScene(self)
         self.video_view = QGraphicsView(self.video_scene)
-        self.video_view.setStyleSheet("background: #11111b; border: none;")
+        self.video_view.setStyleSheet("border: none;")
         self.video_view.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.video_view.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.video_item = QGraphicsVideoItem()

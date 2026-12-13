@@ -18,6 +18,9 @@ from PySide6.QtWidgets import (
 from about import AboutDialog
 from archive_fs import ArchiveManager
 from inspector import InspectorPane
+import theme_manager
+from PySide6.QtWidgets import QColorDialog, QApplication
+from PySide6.QtGui import QActionGroup
 from media_tools import FFmpegMediaDialog
 from sidebar import KeyboardSidebar
 from workspace import WorkspaceManager
@@ -145,6 +148,25 @@ class FleaMainWindow(QMainWindow):
         edit_menu.addAction(QAction("Command &Palette...", self, shortcut=self.hotkeys["command_palette"], triggered=self.open_command_palette))
         edit_menu.addAction(QAction("Filter Lines in Preview", self, shortcut=self.hotkeys["filter_preview"], triggered=lambda: (self.inspector.filter_bar.show(), self.inspector.filter_bar.setFocus())))
 
+        edit_menu.addSeparator()
+        theme_menu = edit_menu.addMenu("Theme && Colors")
+        self.theme_group = QActionGroup(self)
+        self.theme_group.setExclusive(True)
+        saved_theme = theme_manager.load_theme_config()
+        for t_name in theme_manager.PRESETS:
+            act = QAction(t_name, self)
+            act.setCheckable(True)
+            if saved_theme.get("preset") == t_name and not saved_theme.get("custom_bg"):
+                act.setChecked(True)
+            act.triggered.connect(lambda checked, name=t_name: self.apply_theme(name, None))
+            self.theme_group.addAction(act)
+            theme_menu.addAction(act)
+
+        theme_menu.addSeparator()
+        custom_bg_act = QAction("Custom Background Color...", self)
+        custom_bg_act.triggered.connect(self.pick_custom_bg_color)
+        theme_menu.addAction(custom_bg_act)
+
         view_menu = menubar.addMenu("&View")
         self.hidden_act = QAction("Show &Hidden Files", self, shortcut="Ctrl+H", checkable=True)
         self.hidden_act.toggled.connect(self.toggle_hidden_files)
@@ -218,6 +240,21 @@ class FleaMainWindow(QMainWindow):
         self.archive_manager.cleanup()
         super().closeEvent(event)
 
+
+
+    def apply_theme(self, preset_name, custom_bg=None, save=True):
+        app = QApplication.instance()
+        if app:
+            app.setStyleSheet(theme_manager.build_stylesheet(preset_name, custom_bg))
+        if save:
+            theme_manager.save_theme_config(preset_name, custom_bg)
+
+    def pick_custom_bg_color(self):
+        color = QColorDialog.getColor(parent=self, title="Choose Background Color for All Views")
+        if color.isValid():
+            for act in self.theme_group.actions():
+                act.setChecked(False)
+            self.apply_theme("Custom", color.name(), save=True)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

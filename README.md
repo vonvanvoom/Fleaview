@@ -29,6 +29,12 @@ The installer automatically configures `~/.local/bin/fleaview`, registers the de
 
 ---
 
+## What's New in v1.3.3
+
+- **Theme & Background Color Switcher (`Edit > Theme & Colors`):** Switch live between **Dark (Catppuccin Mocha)**, **Light (Catppuccin Latte)**, **Nord (Cool Slate)**, **Dracula**, or pick any **Custom Background Color...** across all viewable areas with persistent settings.
+
+---
+
 ## What's New in v1.3.2
 
 - **Read-Only EXIF Viewer & Metadata Toggle:** Dedicated **View EXIF** dialog, inline **View Metadata: On / Off** drawer, and safe **Strip EXIF** privacy copy export.
