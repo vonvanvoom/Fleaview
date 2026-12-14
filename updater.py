@@ -8,7 +8,11 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QTextEdit, QMessageBox, QProgressDialog
 )
-from about import APP_VERSION, resource_path
+from about import APP_VERSION
+
+def resource_path(rel_path):
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, rel_path)
 
 STATE_FILE = os.path.expanduser("~/.config/fleaview/last_version.json")
 
