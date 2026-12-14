@@ -14,7 +14,7 @@ elif command -v dnf >/dev/null 2>&1; then
     sudo dnf install -y -q python3 python3-pip ffmpeg p7zip p7zip-plugins || true
 fi
 
-if [ ! -f "$BIN_SRC" ]; then
+if [ ! -f "$BIN_SRC" ] || [ "$1" = "--rebuild" ]; then
     echo "Pre-compiled binary not found. Building Fleaview natively from source..."
     cd "$SCRIPT_DIR"
     VENV_DIR="$SCRIPT_DIR/.venv"

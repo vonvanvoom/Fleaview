@@ -29,6 +29,12 @@ The installer automatically configures `~/.local/bin/fleaview`, registers the de
 
 ---
 
+## What's New in v1.3.4
+
+- **Built-In GitHub Auto-Updater (`Help > Check for Updates...`):** Checks GitHub for new updates, lets you approve or cancel, rebuilds the native binary automatically, and restarts Fleaview with a **New Updates** splash dialog.
+
+---
+
 ## What's New in v1.3.3
 
 - **Theme & Background Color Switcher (`Edit > Theme & Colors`):** Switch live between **Dark (Catppuccin Mocha)**, **Light (Catppuccin Latte)**, **Nord (Cool Slate)**, **Dracula**, or pick any **Custom Background Color...** across all viewable areas with persistent settings.

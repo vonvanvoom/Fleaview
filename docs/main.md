@@ -26,6 +26,7 @@ from about import AboutDialog
 from archive_fs import ArchiveManager
 from inspector import InspectorPane
 import theme_manager
+import updater
 from PySide6.QtWidgets import QColorDialog, QApplication
 from PySide6.QtGui import QActionGroup
 from media_tools import FFmpegMediaDialog
@@ -196,6 +197,10 @@ class FleaMainWindow(QMainWindow):
         go_menu.addAction(QAction("Focus &Sidebar", self, shortcut=self.hotkeys["focus_sidebar"], triggered=self.sidebar.setFocus))
 
         help_menu = menubar.addMenu("&Help")
+        update_act = QAction("Check for Updates...", self)
+        update_act.triggered.connect(lambda: updater.run_update_flow(self))
+        help_menu.addAction(update_act)
+        help_menu.addSeparator()
         help_menu.addAction(QAction("&About Fleaview...", self, shortcut="F1", triggered=self.open_about_dialog))
 
     def open_goto_dialog(self):
@@ -267,5 +272,6 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = FleaMainWindow()
     win.show()
+    updater.check_and_show_whats_new(win)
     sys.exit(app.exec())
 ```
