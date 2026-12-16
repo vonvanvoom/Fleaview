@@ -6,3 +6,6 @@ dist/
 fvenv/
 venv/
 .venv/
+
+AppDir/
+*.AppImage
