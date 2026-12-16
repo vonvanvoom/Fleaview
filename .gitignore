@@ -1,11 +1,12 @@
-__pycache__/
-*.py[cod]
-build/
-dist/
-*.spec
-fvenv/
-venv/
-.venv/
 
 AppDir/
 *.AppImage
+build/
+dist/
+fvenv/
+*.pyc
+__pycache__/
+*.py[cod]
+*.spec
+.venv/
+venv/

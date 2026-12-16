@@ -1,11 +1,17 @@
 import json
 import os
-import os
 import sys
+import PySide6
+import PySide6.QtCore
+
+os.environ["QT_API"] = "pyside6"
+if not hasattr(PySide6, "__version__"):
+    PySide6.__version__ = PySide6.QtCore.__version__
 
 # Ensure VTK/PyVista 3D OpenGL viewport renders reliably on Wayland (Omarchy/Hyprland) & X11 (Mint)
 if sys.platform.startswith("linux") and os.environ.get("XDG_SESSION_TYPE") == "wayland":
     os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+
 
 os.environ["QT_FFMPEG_DECODING_HW_DEVICE_TYPES"] = ""
 os.environ["QT_MEDIA_BACKEND"] = "ffmpeg"
